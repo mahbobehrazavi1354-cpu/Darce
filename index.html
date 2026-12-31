@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>برنامه مطالعه ۳۰ روزه</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: #f4f6f8; margin: 0; padding: 14px; color: #222;
+    }
+    .wrap {
+      max-width: 1450px; margin: 0 auto; background: #fff;
+      padding: 16px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.08);
+    }
+    h1 { text-align: center; font-size: 1.25rem; margin: 0 0 14px; }
+    .toolbar, .controls {
+      display: flex; gap: 8px; justify-content: center;
+      margin: 10px 0; flex-wrap: wrap; align-items: center;
+    }
+    button {
+      padding: 8px 13px; border: none; border-radius: 8px;
+      font-family: inherit; font-size: .84rem; cursor: pointer;
+    }
+    .toolbar button { padding: 10px 18px; font-size: .9rem; }
+    .btn-save  { background: #2b6cb0; color: #fff; }
+    .btn-reset { background: #e53e3e; color: #fff; }
+    .btn-print { background: #38a169; color: #fff; }
+    .btn-add { background: #6b46c1; color: #fff; }
+
+    input, select {
+      padding: 8px 10px; border: 1px solid #cbd5e0; border-radius: 8px;
+      font-family: inherit; font-size: .82rem; background: #fff;
+    }
+    #search { min-width: 190px; }
+    #addTitle { min-width: 180px; }
+    #addDays { width: 78px; }
+
+    #stats {
+      text-align: center; font-size: .8rem; color: #2d3748;
+      background: #edf2f7; padding: 8px 10px; border-radius: 8px;
+      margin: 8px 0 12px; line-height: 1.8; min-height: 34px;
+    }
+    .warn { color: #c53030; }
+
+    .storage-warn {
+      font-size: .72rem; color: #b7791f; text-align: center;
+      margin-bottom: 6px; display: none;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%; min-width: 1020px; border-collapse: collapse;
+      table-layout: fixed; font-size: .8rem;
+    }
+    thead th {
+      background: #2b6cb0; color: #fff; padding: 8px 6px;
+      border: 1px solid #1a4d80; font-weight: 600; text-align: center;
+      position: sticky; top: 0; z-index: 3;
+    }
+    thead th small { font-weight: 400; opacity: .9; font-size: .68rem; }
+    thead th:first-child { width: 86px; }
+
+    td {
+      border: 1px solid #d0d7de; padding: 6px; vertical-align: top;
+      line-height: 1.55; word-wrap: break-word; background: #fff;
+    }
+    td.day {
+      text-align: center; font-weight: bold; background: #f0f4f8; width: 86px;
+    }
+    tr.review td { background: #fff8e1; }
+    tr.review td.day { background: #ffe082; }
+
+    .dnum { font-size: .92rem; margin-bottom: 2px; }
+    td.day input[type="time"] {
+      width: 78px; padding: 3px; font-size: .68rem;
+      border: 1px solid #cbd5e0; border-radius: 6px; background: #fff;
+    }
+
+    td.subj-cell { position: relative; transition: background .2s, opacity .2s; }
+    td.subj-cell.read {
+      background: #e6fffa !important; border-color: #81e6d9;
+    }
+    td.subj-cell.read .txt {
+      color: #276749; text-decoration: line-through;
+    }
+    td.subj-cell.dim { opacity: .22; }
+
+    .cell-ctrl {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: .64rem; color: #4a5568; margin-bottom: 4px; user-select: none;
+    }
+    .cell-ctrl label {
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+    }
+    .cell-ctrl .chk { transform: scale(1.05); accent-color: #2b6cb0; }
+    .cell-ctrl .del {
+      background: #fed7d7; color: #9b2c2c; border: none;
+      border-radius: 5px; padding: 0 5px; font-size: .75rem; line-height: 1.3;
+    }
+
+    .txt {
+      outline: none; white-space: pre-wrap;
+      border-radius: 4px; padding: 1px 3px; min-height: 16px;
+    }
+    .txt:focus { background: #eef6ff; outline: 2px solid #2b6cb0; }
+
+    .empty-cell { text-align: center; }
+    .add-here {
+      background: #f7fafc; color: #4a5568; border: 1px dashed #cbd5e0;
+      border-radius: 6px; padding: 3px 8px; font-size: .74rem;
+    }
+
+    .note {
+      text-align: center; font-size: .8rem; color: #666;
+      margin: 14px 0 0; line-height: 1.9;
+    }
+
+    /* حالت بدون جاوااسکریپت (Quick Look / پیش‌نمایش تلگرام) */
+    .no-js .toolbar,
+    .no-js .controls,
+    .no-js #stats,
+    .no-js .note,
+    .no-js .storage-warn { display: none; }
+    #readonlyNote {
+      display: none; text-align: center; font-size: .78rem;
+      color: #b7791f; background: #fffaf0; border: 1px solid #feebc8;
+      border-radius: 8px; padding: 8px 10px; margin: 0 0 10px;
+    }
+    .no-js #readonlyNote { display: block; }
+
+    @page { size: A4 landscape; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .wrap { box-shadow: none; padding: 0; border-radius: 0; max-width: none; }
+      .toolbar, .controls, .note, #stats, .cell-ctrl, .add-here,
+      .storage-warn, #readonlyNote { display: none !important; }
+      .table-wrap { overflow: visible; }
+      table { min-width: 0; font-size: .68rem; }
+      thead th { position: static; }
+      thead th, td.day, tr.review td, td.subj-cell.read {
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>برنامه مطالعه ۳۰ روزه</h1>
+
+  <div id="readonlyNote">
+    حالت فقط‌خواندنی — برای فعال شدن تیک «خواندم»، افزودن/حذف مبحث، جستجو و ساعت ۲۴ ساعته،
+    فایل را در مرورگر (Safari یا Chrome) باز کنید.
+  </div>
+
+  <div class="toolbar">
+    <button class="btn-save" onclick="savePlan()">ذخیره تغییرات</button>
+    <button class="btn-reset" onclick="resetPlan()">بازنشانی</button>
+    <button class="btn-print" onclick="window.print()">چاپ / PDF</button>
+  </div>
+
+  <div class="controls">
+    <input id="search" type="text" placeholder="جستجو در مبحث یا ماده..." oninput="onSearch(this.value)">
+    <select id="addSubject">
+      <option value="0">آیین دادرسی مدنی</option>
+      <option value="1">آیین دادرسی کیفری</option>
+      <option value="2">جزای اختصاصی</option>
+      <option value="3">حقوق تجارت</option>
+      <option value="4">حقوق مدنی</option>
+    </select>
+    <input id="addTitle" type="text" placeholder="عنوان مبحث / ماده">
+    <input id="addDays" type="number" min="1" max="10" value="1" title="چند روز">
+    <select id="addStart" title="از روز چندم"></select>
+    <button class="btn-add" onclick="addTopic()">افزودن مبحث</button>
+  </div>
+
+  <div class="storage-warn" id="storageWarn">
+    ⚠️ ذخیره‌سازی مرورگر در این پیش‌نمایش محدود است؛ تغییرات تا زمان باز بودن صفحه نگه داشته می‌شوند.
+  </div>
+
+  <div id="stats"></div>
+
+  <div class="table-wrap">
+    <table id="planTable">
+      <thead>
+        <tr>
+          <th>روز / ساعت ۲۴h</th>
+          <th>آیین دادرسی مدنی<br><small>(۱ تا ۴۷ / ۳۶۶ تا 529)</small></th>
+          <th>آیین دادرسی کیفری<br><small>(از ماده ۳۰ به بعد)</small></th>
+          <th>جزای اختصاصی</th>
+          <th>حقوق تجارت</th>
+          <th>حقوق مدنی</th>
+        </tr>
+      </thead>
+      <tbody id="planBody">
+        <!-- ==== HTML استاتیک: در Quick Look و پیش‌نمایش تلگرام دیده می‌شود ==== -->
+        <tr>
+          <td class="day">1</td>
+          <td>باب ۱ و ۲: مواد ۱ تا ۴۷</td>
+          <td>مواد ۳۰ تا ۱۰۰</td>
+          <td>جرایم علیه اموال: ۱- سرقت و ربودن مال غیر ۲- تصرف عدوانی و مزاحمت و ممانعت از حق</td>
+          <td>شرکت‌های مدنی و تجاری (کلیات) + شرکت سهامی عام و خاص</td>
+          <td>شروط ضمن عقد (مواد ۲۳۴ تا ۲۶۹)</td>
+        </tr>
+        <tr>
+          <td class="day">2</td>
+          <td>باب ۵: مواد ۳۶۶ تا ۴۰۰</td>
+          <td>مواد ۱۰۱ تا ۱۵۰</td>
+          <td>جرایم علیه اموال: کلاهبرداری و انتقال مال غیر، خیانت در امانت، تخریب</td>
+          <td>شرکت با مسئولیت محدود، تضامنی، نسبی</td>
+          <td>قواعد عمومی قراردادها (مواد ۱۸۳ تا ۲۳۳)</td>
+        </tr>
+        <tr>
+          <td class="day">3</td>
+          <td>باب ۵: مواد ۴۰۱ تا ۴۴۰</td>
+          <td>مواد ۱۵۱ تا ۲۱۰</td>
+          <td>جرایم علیه اموال: ارتشاء، اختلاس، تعدی و تفریط، مداخله وزرا و نمایندگان و کارکنان دولت و مامورین</td>
+          <td>شرکت مختلط سهامی، مختلط غیرسهامی، تعاونی</td>
+          <td>سقوط تعهدات (مواد ۲۶۴ تا ۳۰۰)</td>
+        </tr>
+        <tr>
+          <td class="day">4</td>
+          <td>باب ۶: مواد ۴۴۱ تا ۴۸۰</td>
+          <td>مواد ۲۱۱ تا ۲۷۰</td>
+          <td>جرایم علیه اموال: تحصیل مال از طریق نامشروع + مرور جرایم علیه اموال</td>
+          <td>مقررات شرکت‌های تجاری (مواد ۱۹۵ تا ۲۱۸ و ...)</td>
+          <td>الزامات خارج از قرارداد (مواد ۳۰۱ تا ۳۳۷)</td>
+        </tr>
+        <tr>
+          <td class="day">5</td>
+          <td>باب ۷ و ۸: مواد ۴۸۱ تا ۵۰۰</td>
+          <td>مواد ۲۷۱ تا ۳۴۰</td>
+          <td>جرایم علیه امنیت: ۱- محاربه ۲- افساد فی‌الارض ۳- بغی ۴- تبلیغ علیه نظام</td>
+          <td>اسناد تجاری: برات</td>
+          <td>عقود معین: بیع (بخش ۱ و ۲)</td>
+        </tr>
+        <tr>
+          <td class="day">6</td>
+          <td>باب ۹: مواد ۵۰۱ تا ۵۲۹</td>
+          <td>مواد ۳۴۱ تا ۴۰۰</td>
+          <td>جرایم علیه امنیت: جاسوسی، تشکیل دسته و جمعیت غیرقانونی، تهدید به بمب‌گذاری، همکاری با دولت متخاصم</td>
+          <td>اسناد تجاری: سفته، چک</td>
+          <td>عقود معین: بیع (بخش ۳ و ۴)</td>
+        </tr>
+        <tr class="review">
+          <td class="day">7</td>
+          <td>مرور هفتگی: مواد ۱ تا ۴۷ و ۳۶۶ تا ۵۲۹</td>
+          <td>مرور مواد ۳۰ تا ۴۰۰</td>
+          <td>مرور جرایم علیه اموال و بخش اول امنیت</td>
+          <td>مرور شرکت‌ها و برات/سفته/چک</td>
+          <td>مرور شروط، قواعد عمومی، سقوط تعهدات و بیع</td>
+        </tr>
+        <tr>
+          <td class="day">8</td>
+          <td>مرور و تست مواد ۱ تا ۴۷</td>
+          <td>مواد ۴۰۱ تا ۴۶۰</td>
+          <td>جرایم علیه امنیت: اخلال در امنیت کشور، اخلال در نظم عمومی، قاچاق کالا و ارز، اخلال در نظام اقتصادی</td>
+          <td>مرور زمان اسناد تجاری (۳۱۸، ۳۱۹)، اسناد در وجه حامل</td>
+          <td>بیع (ادامه/خاتمه) + اجاره</td>
+        </tr>
+        <tr>
+          <td class="day">9</td>
+          <td>مرور و تست مواد ۳۶۶ تا ۴۴۰</td>
+          <td>مواد ۴۶۱ تا ۵۲۰</td>
+          <td>جرایم علیه اشخاص: قتل (مقدمات، عمدی، غیرعمدی/شبه‌عمد)</td>
+          <td>قانون صدور چک (تا ماده ۲۳)</td>
+          <td>رهن</td>
+        </tr>
+        <tr>
+          <td class="day">10</td>
+          <td>مرور و تست مواد ۴۴۱ تا ۵۲۹</td>
+          <td>مواد ۵۲۱ تا ۵۸۰</td>
+          <td>جرایم علیه اشخاص: صدمات جسمانی، آدم‌ربایی، ربودن طفل تازه متولد شده</td>
+          <td>جمع‌بندی شرکت‌ها</td>
+          <td>وکالت</td>
+        </tr>
+        <tr>
+          <td class="day">11</td>
+          <td>جمع‌بندی آیین دادرسی مدنی (مواد ۱-۴۷)</td>
+          <td>مواد ۵۸۱ تا ۶۴۰</td>
+          <td>جرایم علیه اشخاص: خودداری از کمک به مصدومین، امتناع از تحویل مصدوم، سقط جنین، منازعه دسته‌جمعی، اسیدپاشی</td>
+          <td>تست شرکت‌ها</td>
+          <td>ضمان</td>
+        </tr>
+        <tr>
+          <td class="day">12</td>
+          <td>جمع‌بندی آیین دادرسی مدنی (مواد ۳۶۶-۵۲۹)</td>
+          <td>مواد ۶۴۱ تا ۷۰۰</td>
+          <td>جرایم علیه اخلاق/آسایش: توهین ساده و مشدد، قذف، افترا، افترای عملی</td>
+          <td>جمع‌بندی اسناد تجاری</td>
+          <td>نکاح</td>
+        </tr>
+        <tr>
+          <td class="day">13</td>
+          <td>تست آیین دادرسی مدنی</td>
+          <td>مرور مواد ۴۰۱ تا ۷۰۰</td>
+          <td>جرایم علیه اخلاق/آسایش: نشر اکاذیب، هجو، افشای اسرار حرفه‌ای، افشای مکاتبات</td>
+          <td>تست اسناد تجاری</td>
+          <td>طلاق</td>
+        </tr>
+        <tr class="review">
+          <td class="day">14</td>
+          <td>مرور هفتگی آیین دادرسی مدنی</td>
+          <td>مرور هفتگی آیین دادرسی کیفری</td>
+          <td>مرور کل جرایم علیه امنیت، اشخاص و اخلاق</td>
+          <td>مرور هفتگی تجارت</td>
+          <td>مرور هفتگی مدنی (+ توابع طبق دست‌خط)</td>
+        </tr>
+        <tr>
+          <td class="day">15</td>
+          <td>مرور سریع مواد ۱ تا ۴۷</td>
+          <td>مواد ۷۰۱ به بعد (بخش اول)</td>
+          <td>جرایم رایانه‌ای/مزاحمت‌ها: مزاحمت تلفنی و مخابراتی، شنود غیرمجاز</td>
+          <td>مرور کلی شرکت‌ها (سهامی، مسئولیت محدود، تضامنی)</td>
+          <td>مرور شروط ضمن عقد و قواعد عمومی</td>
+        </tr>
+        <tr>
+          <td class="day">16</td>
+          <td>مرور سریع مواد ۳۶۶ تا ۴۴۰</td>
+          <td>ادامه مواد از ۷۰۱ به بعد</td>
+          <td>دسترسی غیرمجاز به داده‌ها، انتشار تصاویر خصوصی</td>
+          <td>مرور شرکت‌های مختلط و تعاونی</td>
+          <td>مرور سقوط تعهدات و الزامات خارج از قرارداد</td>
+        </tr>
+        <tr>
+          <td class="day">17</td>
+          <td>مرور سریع مواد ۴۴۱ تا ۵۲۹</td>
+          <td>مرور و تست نیمه دوم</td>
+          <td>مرور قتل و صدمات جسمانی</td>
+          <td>مرور برات و سفته</td>
+          <td>مرور بیع و اجاره</td>
+        </tr>
+        <tr>
+          <td class="day">18</td>
+          <td>تست باب ۱ تا ۲ (۱ تا ۴۷)</td>
+          <td>مرور مواد ۳۰ تا ۳۴۰</td>
+          <td>مرور آدم‌ربایی و جرایم علیه اشخاص</td>
+          <td>مرور چک و قانون صدور چک</td>
+          <td>مرور رهن و وکالت و ضمان</td>
+        </tr>
+        <tr>
+          <td class="day">19</td>
+          <td>تست باب ۵ تا ۶ (۳۶۶ تا ۴۸۰)</td>
+          <td>مرور مواد ۳۴۱ تا ۵۸۰</td>
+          <td>مرور جرایم علیه امنیت و اقتصادی</td>
+          <td>مرور اسناد در وجه حامل و مرور زمان</td>
+          <td>مرور نکاح و طلاق</td>
+        </tr>
+        <tr>
+          <td class="day">20</td>
+          <td>تست باب ۷ تا ۹ (۴۸۱ تا ۵۲۹)</td>
+          <td>مرور مواد ۵۸۱ تا آخر</td>
+          <td>مرور جرایم علیه اخلاق و رایانه‌ای</td>
+          <td>تست جامع تجارت</td>
+          <td>تست جامع مدنی</td>
+        </tr>
+        <tr class="review">
+          <td class="day">21</td>
+          <td>مرور هفتگی آیین دادرسی مدنی</td>
+          <td>مرور هفتگی آیین دادرسی کیفری</td>
+          <td>مرور هفتگی جزای اختصاصی</td>
+          <td>مرور هفتگی تجارت</td>
+          <td>مرور هفتگی مدنی</td>
+        </tr>
+        <tr>
+          <td class="day">22</td>
+          <td>مرور مواد ۱ تا ۴۷ (نکات آزمونی)</td>
+          <td>مرور مواد ۳۰ تا ۲۱۰</td>
+          <td>مرور جرایم علیه اموال (سرقت، کلاهبرداری، خیانت)</td>
+          <td>مرور شرکت‌های تجاری</td>
+          <td>مرور قواعد عمومی قراردادها</td>
+        </tr>
+        <tr>
+          <td class="day">23</td>
+          <td>مرور مواد ۳۶۶ تا ۴۴۰ (نکات آزمونی)</td>
+          <td>مرور مواد ۲۱۱ تا ۴۰۰</td>
+          <td>مرور ارتشاء، اختلاس، تحصیل مال نامشروع</td>
+          <td>مرور اسناد تجاری</td>
+          <td>مرور سقوط تعهدات و الزامات</td>
+        </tr>
+        <tr>
+          <td class="day">24</td>
+          <td>مرور مواد ۴۴۱ تا ۵۲۹ (نکات آزمونی)</td>
+          <td>مرور مواد ۴۰۱ تا ۵۸۰</td>
+          <td>مرور محاربه، بغی، افساد و امنیت</td>
+          <td>مرور قانون صدور چک</td>
+          <td>مرور عقود معین</td>
+        </tr>
+        <tr>
+          <td class="day">25</td>
+          <td>مرور اشتباهات پرتکرار آیین دادرسی مدنی</td>
+          <td>مرور مواد ۵۸۱ به بعد</td>
+          <td>مرور قتل و صدمات و آدم‌ربایی</td>
+          <td>مرور مقررات شرکت‌ها</td>
+          <td>مرور نکاح، طلاق و توابع</td>
+        </tr>
+        <tr>
+          <td class="day">26</td>
+          <td>تست زمان‌دار آیین دادرسی مدنی</td>
+          <td>تست زمان‌دار آیین دادرسی کیفری</td>
+          <td>مرور جرایم علیه اخلاق و رایانه‌ای</td>
+          <td>تست زمان‌دار تجارت</td>
+          <td>تست زمان‌دار مدنی</td>
+        </tr>
+        <tr>
+          <td class="day">27</td>
+          <td>رفع اشکال آیین دادرسی مدنی</td>
+          <td>رفع اشکال آیین دادرسی کیفری</td>
+          <td>رفع اشکال جزای اختصاصی</td>
+          <td>رفع اشکال تجارت</td>
+          <td>رفع اشکال مدنی</td>
+        </tr>
+        <tr class="review">
+          <td class="day">28</td>
+          <td>مرور هفتگی نهایی آیین دادرسی مدنی</td>
+          <td>مرور هفتگی نهایی آیین دادرسی کیفری</td>
+          <td>مرور هفتگی نهایی جزای اختصاصی</td>
+          <td>مرور هفتگی نهایی تجارت</td>
+          <td>مرور هفتگی نهایی مدنی</td>
+        </tr>
+        <tr>
+          <td class="day">29</td>
+          <td>جمع‌بندی آیین دادرسی مدنی (۱-۴۷ و ۳۶۶-۵۲۹)</td>
+          <td>جمع‌بندی آیین دادرسی کیفری (از ۳۰ به بعد)</td>
+          <td>جمع‌بندی جزای اختصاصی</td>
+          <td>جمع‌بندی تجارت</td>
+          <td>جمع‌بندی مدنی</td>
+        </tr>
+        <tr>
+          <td class="day">30</td>
+          <td>مرور نهایی</td>
+          <td>مرور نهایی</td>
+          <td>مرور نهایی</td>
+          <td>مرور نهایی</td>
+          <td>مرور نهایی</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">
+    روی متن هر سلول کلیک کنید و ویرایش کنید. تیک «خواندم» سلول را خوانده‌شده می‌کند.
+    برای افزودن مبحث جدید (مثلاً قتل ۳ روز یا جعل ۲ روز) فرم بالا را پر کنید؛
+    روزهای بعدی همان ستون جابه‌جا می‌شوند و اگر از ۳۰ روز بگذرد جدول کشیده می‌شود.
+  </p>
+</div>
+
+<script>
+  const STORAGE_KEY = 'studyPlan30Days_v8';
+  const MIN_DAYS = 30;
+
+  const INITIAL_ROWS = [
+    { review:false, cells:['باب ۱ و ۲: مواد ۱ تا ۴۷','مواد ۳۰ تا ۱۰۰','جرایم علیه اموال: ۱- سرقت و ربودن مال غیر ۲- تصرف عدوانی و مزاحمت و ممانعت از حق','شرکت‌های مدنی و تجاری (کلیات) + شرکت سهامی عام و خاص','شروط ضمن عقد (مواد ۲۳۴ تا ۲۶۹)'] },
+    { review:false, cells:['باب ۵: مواد ۳۶۶ تا ۴۰۰','مواد ۱۰۱ تا ۱۵۰','جرایم علیه اموال: کلاهبرداری و انتقال مال غیر، خیانت در امانت، تخریب','شرکت با مسئولیت محدود، تضامنی، نسبی','قواعد عمومی قراردادها (مواد ۱۸۳ تا ۲۳۳)'] },
+    { review:false, cells:['باب ۵: مواد ۴۰۱ تا ۴۴۰','مواد ۱۵۱ تا ۲۱۰','جرایم علیه اموال: ارتشاء، اختلاس، تعدی و تفریط، مداخله وزرا و نمایندگان و کارکنان دولت و مامورین','شرکت مختلط سهامی، مختلط غیرسهامی، تعاونی','سقوط تعهدات (مواد ۲۶۴ تا ۳۰۰)'] },
+    { review:false, cells:['باب ۶: مواد ۴۴۱ تا ۴۸۰','مواد ۲۱۱ تا ۲۷۰','جرایم علیه اموال: تحصیل مال از طریق نامشروع + مرور جرایم علیه اموال','مقررات شرکت‌های تجاری (مواد ۱۹۵ تا ۲۱۸ و ...)','الزامات خارج از قرارداد (مواد ۳۰۱ تا ۳۳۷)'] },
+    { review:false, cells:['باب ۷ و ۸: مواد ۴۸۱ تا ۵۰۰','مواد ۲۷۱ تا ۳۴۰','جرایم علیه امنیت: ۱- محاربه ۲- افساد فی‌الارض ۳- بغی ۴- تبلیغ علیه نظام','اسناد تجاری: برات','عقود معین: بیع (بخش ۱ و ۲)'] },
+    { review:false, cells:['باب ۹: مواد ۵۰۱ تا ۵۲۹','مواد ۳۴۱ تا ۴۰۰','جرایم علیه امنیت: جاسوسی، تشکیل دسته و جمعیت غیرقانونی، تهدید به بمب‌گذاری، همکاری با دولت متخاصم','اسناد تجاری: سفته، چک','عقود معین: بیع (بخش ۳ و ۴)'] },
+    { review:true, cells:['مرور هفتگی: مواد ۱ تا ۴۷ و ۳۶۶ تا ۵۲۹','مرور مواد ۳۰ تا ۴۰۰','مرور جرایم علیه اموال و بخش اول امنیت','مرور شرکت‌ها و برات/سفته/چک','مرور شروط، قواعد عمومی، سقوط تعهدات و بیع'] },
+    { review:false, cells:['مرور و تست مواد ۱ تا ۴۷','مواد ۴۰۱ تا ۴۶۰','جرایم علیه امنیت: اخلال در امنیت کشور، اخلال در نظم عمومی، قاچاق کالا و ارز، اخلال در نظام اقتصادی','مرور زمان اسناد تجاری (۳۱۸، ۳۱۹)، اسناد در وجه حامل','بیع (ادامه/خاتمه) + اجاره'] },
+    { review:false, cells:['مرور و تست مواد ۳۶۶ تا ۴۴۰','مواد ۴۶۱ تا ۵۲۰','جرایم علیه اشخاص: قتل (مقدمات، عمدی، غیرعمدی/شبه‌عمد)','قانون صدور چک (تا ماده ۲۳)','رهن'] },
+    { review:false, cells:['مرور و تست مواد ۴۴۱ تا ۵۲۹','مواد ۵۲۱ تا ۵۸۰','جرایم علیه اشخاص: صدمات جسمانی، آدم‌ربایی، ربودن طفل تازه متولد شده','جمع‌بندی شرکت‌ها','وکالت'] },
+    { review:false, cells:['جمع‌بندی آیین دادرسی مدنی (مواد ۱-۴۷)','مواد ۵۸۱ تا ۶۴۰','جرایم علیه اشخاص: خودداری از کمک به مصدومین، امتناع از تحویل مصدوم، سقط جنین، منازعه دسته‌جمعی، اسیدپاشی','تست شرکت‌ها','ضمان'] },
+    { review:false, cells:['جمع‌بندی آیین دادرسی مدنی (مواد ۳۶۶-۵۲۹)','مواد ۶۴۱ تا ۷۰۰','جرایم علیه اخلاق/آسایش: توهین ساده و مشدد، قذف، افترا، افترای عملی','جمع‌بندی اسناد تجاری','نکاح'] },
+    { review:false, cells:['تست آیین دادرسی مدنی','مرور مواد ۴۰۱ تا ۷۰۰','جرایم علیه اخلاق/آسایش: نشر اکاذیب، هجو، افشای اسرار حرفه‌ای، افشای مکاتبات','تست اسناد تجاری','طلاق'] },
+    { review:true, cells:['مرور هفتگی آیین دادرسی مدنی','مرور هفتگی آیین دادرسی کیفری','مرور کل جرایم علیه امنیت، اشخاص و اخلاق','مرور هفتگی تجارت','مرور هفتگی مدنی (+ توابع طبق دست‌خط)'] },
+    { review:false, cells:['مرور سریع مواد ۱ تا ۴۷','مواد ۷۰۱ به بعد (بخش اول)','جرایم رایانه‌ای/مزاحمت‌ها: مزاحمت تلفنی و مخابراتی، شنود غیرمجاز','مرور کلی شرکت‌ها (سهامی، مسئولیت محدود، تضامنی)','مرور شروط ضمن عقد و قواعد عمومی'] },
+    { review:false, cells:['مرور سریع مواد ۳۶۶ تا ۴۴۰','ادامه مواد از ۷۰۱ به بعد','دسترسی غیرمجاز به داده‌ها، انتشار تصاویر خصوصی','مرور شرکت‌های مختلط و تعاونی','مرور سقوط تعهدات و الزامات خارج از قرارداد'] },
+    { review:false, cells:['مرور سریع مواد ۴۴۱ تا ۵۲۹','مرور و تست نیمه دوم','مرور قتل و صدمات جسمانی','مرور برات و سفته','مرور بیع و اجاره'] },
+    { review:false, cells:['تست باب ۱ تا ۲ (۱ تا ۴۷)','مرور مواد ۳۰ تا ۳۴۰','مرور آدم‌ربایی و جرایم علیه اشخاص','مرور چک و قانون صدور چک','مرور رهن و وکالت و ضمان'] },
+    { review:false, cells:['تست باب ۵ تا ۶ (۳۶۶ تا ۴۸۰)','مرور مواد ۳۴۱ تا ۵۸۰','مرور جرایم علیه امنیت و اقتصادی','مرور اسناد در وجه حامل و مرور زمان','مرور نکاح و طلاق'] },
+    { review:false, cells:['تست باب ۷ تا ۹ (۴۸۱ تا ۵۲۹)','مرور مواد ۵۸۱ تا آخر','مرور جرایم علیه اخلاق و رایانه‌ای','تست جامع تجارت','تست جامع مدنی'] },
+    { review:true, cells:['مرور هفتگی آیین دادرسی مدنی','مرور هفتگی آیین دادرسی کیفری','مرور هفتگی جزای اختصاصی','مرور هفتگی تجارت','مرور هفتگی مدنی'] },
+    { review:false, cells:['مرور مواد ۱ تا ۴۷ (نکات آزمونی)','مرور مواد ۳۰ تا ۲۱۰','مرور جرایم علیه اموال (سرقت، کلاهبرداری، خیانت)','مرور شرکت‌های تجاری','مرور قواعد عمومی قراردادها'] },
+    { review:false, cells:['مرور مواد ۳۶۶ تا ۴۴۰ (نکات آزمونی)','مرور مواد ۲۱۱ تا ۴۰۰','مرور ارتشاء، اختلاس، تحصیل مال نامشروع','مرور اسناد تجاری','مرور سقوط تعهدات و الزامات'] },
+    { review:false, cells:['مرور مواد ۴۴۱ تا ۵۲۹ (نکات آزمونی)','مرور مواد ۴۰۱ تا ۵۸۰','مرور محاربه، بغی، افساد و امنیت','مرور قانون صدور چک','مرور عقود معین'] },
+    { review:false, cells:['مرور اشتباهات پرتکرار آیین دادرسی مدنی','مرور مواد ۵۸۱ به بعد','مرور قتل و صدمات و آدم‌ربایی','مرور مقررات شرکت‌ها','مرور نکاح، طلاق و توابع'] },
+    { review:false, cells:['تست زمان‌دار آیین دادرسی مدنی','تست زمان‌دار آیین دادرسی کیفری','مرور جرایم علیه اخلاق و رایانه‌ای','تست زمان‌دار تجارت','تست زمان‌دار مدنی'] },
+    { review:false, cells:['رفع اشکال آیین دادرسی مدنی','رفع اشکال آیین دادرسی کیفری','رفع اشکال جزای اختصاصی','رفع اشکال تجارت','رفع اشکال مدنی'] },
+    { review:true, cells:['مرور هفتگی نهایی آیین دادرسی مدنی','مرور هفتگی نهایی آیین دادرسی کیفری','مرور هفتگی نهایی جزای اختصاصی','مرور هفتگی نهایی تجارت','مرور هفتگی نهایی مدنی'] },
+    { review:false, cells:['جمع‌بندی آیین دادرسی مدنی (۱-۴۷ و ۳۶۶-۵۲۹)','جمع‌بندی آیین دادرسی کیفری (از ۳۰ به بعد)','جمع‌بندی جزای اختصاصی','جمع‌بندی تجارت','جمع‌بندی مدنی'] },
+    { review:false, cells:['مرور نهایی','مرور نهایی','مرور نهایی','مرور نهایی','مرور نهایی'] }
+  ];
+
+  let columns = [[], [], [], [], []];
+  let rowMeta = [];
+  let searchTerm = '';
+  let uidCounter = 0;
+  let memoryStore = null;
+  let storageAvailable = true;
+
+  function uid(){ return 'c' + (++uidCounter) + '_' + Date.now().toString(36); }
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+    m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[m]);
+
+  function safeGet(k){
+    try { return window.localStorage.getItem(k); }
+    catch(e){ storageAvailable = false; return memoryStore; }
+  }
+  function safeSet(k,v){
+    memoryStore = v;
+    try { window.localStorage.setItem(k, v); return true; }
+    catch(e){ storageAvailable = false; return false; }
+  }
+  function safeRemove(k){
+    memoryStore = null;
+    try { window.localStorage.removeItem(k); }
+    catch(e){ storageAvailable = false; }
+  }
+
+  function buildInitial(){
+    uidCounter = 0;
+    columns = [[], [], [], [], []];
+    rowMeta = [];
+    INITIAL_ROWS.forEach(row => {
+      rowMeta.push({ time: '', review: !!row.review });
+      for (let c = 0; c < 5; c++){
+        columns[c].push({ id: uid(), text: row.cells[c], read: false });
+      }
+    });
+  }
+
+  function maxRows(){
+    return Math.max(MIN_DAYS, ...columns.map(col => col.length));
+  }
+
+  function render(){
+    const body = document.getElementById('planBody');
+    if (!body) return;
+
+    const n = maxRows();
+    while (rowMeta.length < n) rowMeta.push({ time: '', review: false });
+
+    const q = searchTerm.trim().toLowerCase();
+    const match = t => !q || t.toLowerCase().includes(q);
+
+    let html = '';
+    for (let r = 0; r < n; r++){
+      const meta = rowMeta[r] || { time:'', review:false };
+      html += `<tr class="${meta.review ? 'review' : ''}">`;
+      html += `<td class="day">
+        <div class="dnum">${r + 1}</div>
+        <input type="time" value="${esc(meta.time)}"
+               onchange="setTime(${r}, this.value)"
+               title="ساعت مطالعه (۲۴ ساعته)">
+      </td>`;
+
+      for (let c = 0; c < 5; c++){
+        const cell = columns[c][r];
+        if (!cell){
+          html += `<td class="empty-cell">
+            <button class="add-here" onclick="openAddAt(${c}, ${r})">+ افزودن</button>
+          </td>`;
+        } else {
+          const dim = match(cell.text) ? '' : ' dim';
+          html += `<td class="subj-cell${cell.read ? ' read' : ''}${dim}"
+                       data-col="${c}" data-row="${r}" data-id="${cell.id}">
+            <div class="cell-ctrl">
+              <label title="خواندم">
+                <input type="checkbox" class="chk" ${cell.read ? 'checked' : ''}>
+                خواندم
+              </label>
+              <button class="del" title="حذف این مبحث">×</button>
+            </div>
+            <div class="txt" contenteditable="true" spellcheck="false">${esc(cell.text)}</div>
+          </td>`;
+        }
+      }
+      html += '</tr>';
+    }
+
+    body.innerHTML = html;
+    fillStartSelect(n);
+    updateStats(n);
+
+    const sw = document.getElementById('storageWarn');
+    if (sw) sw.style.display = storageAvailable ? 'none' : 'block';
+  }
+
+  function updateStats(n){
+    let total = 0, read = 0;
+    columns.forEach(col => col.forEach(c => { total++; if (c.read) read++; }));
+
+    let txt = `جدول: ${n} روز`;
+    if (n > MIN_DAYS) txt += ` <b class="warn">(بیش از ۳۰ روز شد)</b>`;
+    txt += ` • کل مباحث: ${total} • خوانده‌شده: ${read}`;
+
+    if (searchTerm.trim()){
+      const q = searchTerm.trim().toLowerCase();
+      let m = 0;
+      columns.forEach(col => col.forEach(c => {
+        if (c.text.toLowerCase().includes(q)) m++;
+      }));
+      txt += ` • نتایج جستجو: ${m}`;
+    }
+    const st = document.getElementById('stats');
+    if (st) st.innerHTML = txt;
+  }
+
+  function fillStartSelect(n){
+    const sel = document.getElementById('addStart');
+    if (!sel) return;
+    const cur = sel.value;
+    let html = '<option value="">در انتهای ستون</option>';
+    for (let i = 1; i <= n; i++) html += `<option value="${i}">از روز ${i}</option>`;
+    sel.innerHTML = html;
+    if (cur && Number(cur) <= n) sel.value = cur;
+  }
+
+  function setTime(row, val){
+    while (rowMeta.length <= row) rowMeta.push({ time:'', review:false });
+    rowMeta[row].time = val;
+    savePlan(false);
+  }
+
+  function onSearch(val){ searchTerm = val; render(); }
+
+  function openAddAt(col, row){
+    const s = document.getElementById('addSubject'); if (s) s.value = String(col);
+    fillStartSelect(maxRows());
+    const st = document.getElementById('addStart'); if (st) st.value = String(row + 1);
+    const t = document.getElementById('addTitle'); if (t) t.focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function addTopic(){
+    const col = parseInt(document.getElementById('addSubject').value, 10);
+    const title = document.getElementById('addTitle').value.trim();
+    const days = Math.max(1, parseInt(document.getElementById('addDays').value, 10) || 1);
+    const startVal = document.getElementById('addStart').value;
+    if (!title){ alert('عنوان مبحث یا ماده را وارد کنید.'); return; }
+
+    const newCells = [];
+    for (let i = 0; i < days; i++){
+      const suffix = days > 1 ? ` (روز ${i + 1} از ${days})` : '';
+      newCells.push({ id: uid(), text: title + suffix, read: false });
+    }
+
+    if (startVal){
+      const idx = Math.max(0, parseInt(startVal, 10) - 1);
+      if (idx >= columns[col].length) columns[col].push(...newCells);
+      else columns[col].splice(idx, 0, ...newCells);
+    } else {
+      columns[col].push(...newCells);
+    }
+
+    document.getElementById('addTitle').value = '';
+    document.getElementById('addStart').value = '';
+    savePlan(false);
+    render();
+  }
+
+  /* رویدادهای جدول */
+  function wireEvents(){
+    const body = document.getElementById('planBody');
+    if (!body) return;
+
+    body.addEventListener('change', e => {
+      const chk = e.target.closest('.chk');
+      if (!chk) return;
+      const td = chk.closest('td.subj-cell');
+      if (!td) return;
+      const col = parseInt(td.dataset.col, 10);
+      const row = parseInt(td.dataset.row, 10);
+      const cell = columns[col] && columns[col][row];
+      if (!cell) return;
+      cell.read = chk.checked;
+      td.classList.toggle('read', cell.read);
+      savePlan(false);
+      updateStats(maxRows());
+    });
+
+    body.addEventListener('click', e => {
+      const del = e.target.closest('.del');
+      if (!del) return;
+      const td = del.closest('td.subj-cell');
+      if (!td) return;
+      const col = parseInt(td.dataset.col, 10);
+      const row = parseInt(td.dataset.row, 10);
+      const cell = columns[col] && columns[col][row];
+      if (!cell) return;
+      if (!confirm('این مبحث حذف شود و روزهای بعدی همان ستون بالا بیایند؟')) return;
+      columns[col].splice(row, 1);
+      savePlan(false);
+      render();
+    });
+
+    body.addEventListener('focusout', e => {
+      const el = e.target;
+      if (!el.classList || !el.classList.contains('txt')) return;
+      const td = el.closest('td.subj-cell');
+      if (!td) return;
+      const col = parseInt(td.dataset.col, 10);
+      const row = parseInt(td.dataset.row, 10);
+      const cell = columns[col] && columns[col][row];
+      if (!cell) return;
+      cell.text = el.innerText.trim();
+      savePlan(false);
+      updateStats(maxRows());
+    });
+  }
+
+  function savePlan(showAlert){
+    if (showAlert === undefined) showAlert = true;
+    const ok = safeSet(STORAGE_KEY, JSON.stringify({ columns, rowMeta }));
+    if (showAlert){
+      alert(ok
+        ? 'تغییرات در مرورگر ذخیره شد.'
+        : 'در این پیش‌نمایش امکان ذخیره دائمی نیست؛ تغییرات تا زمان باز بودن صفحه نگه داشته می‌شوند.');
+    }
+  }
+
+  function loadPlan(){
+    const raw = safeGet(STORAGE_KEY);
+    if (!raw) return false;
+    try {
+      const data = JSON.parse(raw);
+      if (Array.isArray(data.columns) && data.columns.length === 5 &&
+          Array.isArray(data.rowMeta)){
+        columns = data.columns;
+        rowMeta = data.rowMeta;
+        return true;
+      }
+    } catch(e){ console.warn('خطا در بارگذاری', e); }
+    return false;
+  }
+
+  function resetPlan(){
+    if (confirm('همه تغییرات ذخیره‌شده پاک شود و جدول اصلی ۳۰ روزه بازگردد؟')){
+      safeRemove(STORAGE_KEY);
+      buildInitial();
+      render();
+    }
+  }
+
+  /* شروع مطمئن */
+  function init(){
+    document.documentElement.classList.remove('no-js');
+    if (!loadPlan()) buildInitial();
+    try { render(); }
+    catch(e){ console.error('render error', e); } // fallback: HTML استاتیک دست‌نخورده می‌ماند
+    try { wireEvents(); }
+    catch(e){ console.error('wire error', e); }
+  }
+
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+</body>
+</html>
