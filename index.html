@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>برنامه مطالعه ۳۰ روزه</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: #f4f6f8; margin: 0; padding: 14px; color: #222;
+    }
+    .wrap {
+      max-width: 1450px; margin: 0 auto; background: #fff;
+      padding: 16px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.08);
+    }
+    h1 { text-align: center; font-size: 1.25rem; margin: 0 0 14px; }
+    .toolbar, .controls {
+      display: flex; gap: 8px; justify-content: center;
+      margin: 10px 0; flex-wrap: wrap; align-items: center;
+    }
+    button {
+      padding: 8px 13px; border: none; border-radius: 8px;
+      font-family: inherit; font-size: .84rem; cursor: pointer;
+    }
+    .toolbar button { padding: 10px 16px; font-size: .88rem; }
+    .btn-save   { background: #2b6cb0; color: #fff; }
+    .btn-reset  { background: #e53e3e; color: #fff; }
+    .btn-print  { background: #38a169; color: #fff; }
+    .btn-add    { background: #6b46c1; color: #fff; }
+    .btn-html   { background: #0987a0; color: #fff; }
+    .btn-json   { background: #805ad5; color: #fff; }
+    .btn-import { background: #b7791f; color: #fff; }
+    .btn-code   { background: #4a5568; color: #fff; }
+
+    input, select {
+      padding: 8px 10px; border: 1px solid #cbd5e0; border-radius: 8px;
+      font-family: inherit; font-size: .82rem; background: #fff;
+    }
+    #search { min-width: 190px; }
+    #addTitle { min-width: 180px; }
+    #addDays { width: 78px; }
+
+    #stats {
+      text-align: center; font-size: .8rem; color: #2d3748;
+      background: #edf2f7; padding: 8px 10px; border-radius: 8px;
+      margin: 8px 0 12px; line-height: 1.8; min-height: 34px;
+    }
+    .warn { color: #c53030; }
+
+    .storage-warn {
+      font-size: .72rem; color: #b7791f; text-align: center;
+      margin-bottom: 6px; display: none;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%; min-width: 1020px; border-collapse: collapse;
+      table-layout: fixed; font-size: .8rem;
+    }
+    thead th {
+      background: #2b6cb0; color: #fff; padding: 8px 6px;
+      border: 1px solid #1a4d80; font-weight: 600; text-align: center;
+      position: sticky; top: 0; z-index: 3;
+    }
+    thead th small { font-weight: 400; opacity: .9; font-size: .68rem; }
+    thead th:first-child { width: 86px; }
+
+    td {
+      border: 1px solid #d0d7de; padding: 6px; vertical-align: top;
+      line-height: 1.55; word-wrap: break-word; background: #fff;
+    }
+    td.day {
+      text-align: center; font-weight: bold; background: #f0f4f8; width: 86px;
+    }
+    .dnum { font-size: .92rem; margin-bottom: 2px; }
+    td.day input[type="time"] {
+      width: 78px; padding: 3px; font-size: .68rem;
+      border: 1px solid #cbd5e0; border-radius: 6px; background: #fff;
+    }
+
+    td.subj-cell { position: relative; transition: background .2s, opacity .2s; }
+    td.subj-cell.read {
+      background: #e6fffa !important; border-color: #81e6d9;
+    }
+    td.subj-cell.read .txt {
+      color: #276749; text-decoration: line-through;
+    }
+    td.subj-cell.dim { opacity: .22; }
+
+    .cell-ctrl {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: .64rem; color: #4a5568; margin-bottom: 4px; user-select: none;
+    }
+    .cell-ctrl label {
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+    }
+    .cell-ctrl .chk { transform: scale(1.05); accent-color: #2b6cb0; }
+    .cell-ctrl .del {
+      background: #fed7d7; color: #9b2c2c; border: none;
+      border-radius: 5px; padding: 0 5px; font-size: .75rem; line-height: 1.3;
+    }
+
+    .txt {
+      outline: none; white-space: pre-wrap;
+      border-radius: 4px; padding: 1px 3px; min-height: 16px;
+    }
+    .txt:focus { background: #eef6ff; outline: 2px solid #2b6cb0; }
+
+    .empty-cell { text-align: center; }
+    .add-here {
+      background: #f7fafc; color: #4a5568; border: 1px dashed #cbd5e0;
+      border-radius: 6px; padding: 3px 8px; font-size: .74rem;
+    }
+
+    .note {
+      text-align: center; font-size: .8rem; color: #666;
+      margin: 14px 0 0; line-height: 1.9;
+    }
+
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      display: none; align-items: center; justify-content: center;
+      z-index: 9999; padding: 12px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 12px; max-width: 760px; width: 100%;
+      padding: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.3);
+    }
+    .modal-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .modal-box textarea {
+      width: 100%; min-height: 240px; font-family: monospace;
+      font-size: .72rem; direction: ltr; text-align: left;
+      border: 1px solid #cbd5e0; border-radius: 8px; padding: 8px;
+      resize: vertical; background: #fafafa;
+    }
+    .modal-actions {
+      display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px;
+    }
+    .modal-actions .primary { background: #2b6cb0; color: #fff; }
+    .modal-actions .cancel { background: #edf2f7; color: #2d3748; }
+
+    .no-js .toolbar,
+    .no-js .controls,
+    .no-js #stats,
+    .no-js .note,
+    .no-js .storage-warn { display: none; }
+    #readonlyNote {
+      display: none; text-align: center; font-size: .78rem;
+      color: #b7791f; background: #fffaf0; border: 1px solid #feebc8;
+      border-radius: 8px; padding: 8px 10px; margin: 0 0 10px;
+    }
+    .no-js #readonlyNote { display: block; }
+
+    @page { size: A4 landscape; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .wrap { box-shadow: none; padding: 0; border-radius: 0; max-width: none; }
+      .toolbar, .controls, .note, #stats, .cell-ctrl, .add-here,
+      .storage-warn, #readonlyNote, input[type=file], .modal { display: none !important; }
+      .table-wrap { overflow: visible; }
+      table { min-width: 0; font-size: .68rem; }
+      thead th { position: static; }
+      thead th, td.day, td.subj-cell.read {
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>برنامه مطالعه ۳۰ روزه</h1>
+
+  <div id="readonlyNote">
+    حالت فقط‌خواندنی — برای فعال شدن تیک «خواندم»، افزودن/حذف مبحث، جستجو، ساعت ۲۴ ساعته و پشتیبان‌گیری،
+    فایل را در مرورگر (Safari یا Chrome) باز کنید.
+  </div>
+
+  <div class="toolbar">
+    <button class="btn-save" onclick="savePlan()">ذخیره تغییرات</button>
+    <button class="btn-reset" onclick="resetPlan()">بازنشانی</button>
+    <button class="btn-print" onclick="window.print()">چاپ / PDF</button>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn-html" onclick="exportHtmlFile()" title="فایل HTML جدید با اطلاعات فعلی">ذخیره فایل HTML</button>
+    <button class="btn-json" onclick="exportJsonFile()" title="فایل پشتیبان JSON">پشتیبان JSON</button>
+    <button class="btn-import" onclick="triggerImport()" title="بازیابی از فایل JSON">بازیابی از فایل</button>
+    <button class="btn-code" onclick="copyBackupCode()" title="کپی کد پشتیبان">کپی کد پشتیبان</button>
+    <button class="btn-code" onclick="restoreFromCode()" title="بازیابی با چسباندن کد">بازیابی با کد</button>
+    <input type="file" id="fileInput" accept=".json,application/json" style="display:none" onchange="importJsonFile(this)">
+  </div>
+
+  <div class="controls">
+    <input id="search" type="text" placeholder="جستجو در مبحث یا ماده..." oninput="onSearch(this.value)">
+    <select id="addSubject">
+      <option value="0">آیین دادرسی مدنی</option>
+      <option value="1">آیین دادرسی کیفری</option>
+      <option value="2">جزای اختصاصی</option>
+      <option value="3">حقوق تجارت</option>
+      <option value="4">حقوق مدنی</option>
+    </select>
+    <input id="addTitle" type="text" placeholder="عنوان مبحث / ماده">
+    <input id="addDays" type="number" min="1" max="10" value="1" title="چند روز">
+    <select id="addStart" title="از روز چندم"></select>
+    <button class="btn-add" onclick="addTopic()">افزودن مبحث</button>
+  </div>
+
+  <div class="storage-warn" id="storageWarn">
+    ⚠️ ذخیره‌سازی مرورگر در این پیش‌نمایش محدود است؛ تغییرات تا زمان باز بودن صفحه نگه داشته می‌شوند.
+    برای نگه‌داری دائمی از «ذخیره فایل HTML» یا «پشتیبان JSON» استفاده کنید.
+  </div>
+
+  <div id="stats"></div>
+
+  <div class="table-wrap">
+    <table id="planTable">
+      <thead>
+        <tr>
+          <th>روز / ساعت ۲۴h</th>
+          <th>آیین دادرسی مدنی<br><small>(۱ تا ۴۷ / ۳۶۶ تا 529)</small></th>
+          <th>آیین دادرسی کیفری<br><small>(از ماده ۳۰ به بعد)</small></th>
+          <th>جزای اختصاصی</th>
+          <th>حقوق تجارت</th>
+          <th>حقوق مدنی</th>
+        </tr>
+      </thead>
+      <tbody id="planBody">
+        <!-- ==== HTML استاتیک ۳۰ ردیف (برای Quick Look / تلگرام) ==== -->
+        <tr><td class="day">1</td><td>باب ۱ و ۲: مواد ۱ تا ۴۷</td><td>مواد ۳۰ تا ۱۰۰</td><td>سرقت حدی، سرقت تعزیری</td><td>چک</td><td>شروط ضمن عقد (مواد ۲۳۴ تا ۲۶۹)</td></tr>
+        <tr><td class="day">2</td><td>باب ۵: مواد ۳۶۶ تا ۴۰۰</td><td>مواد 101 تا 150</td><td>تهدید و اخذ سند به اکراه، اخاذی / ورشکستگی به تقلب و تقصیر</td><td>سفته</td><td>قواعد عمومی قراردادها (مواد ۱۸۳ تا ۲۳۳)</td></tr>
+        <tr><td class="day">3</td><td>باب ۵: مواد ۴۰۱ تا ۴۴۰</td><td>مواد ۱۵۱ تا ۲۱۰</td><td>خیانت در امانت / تخریب و اتلاف اموال، حیوانات</td><td>برات</td><td>سقوط تعهدات (مواد ۲۶۴ تا ۳۰۰)</td></tr>
+        <tr><td class="day">4</td><td>باب ۶: مواد ۴۴۱ تا ۴۸۰</td><td>مواد ۲۱۱ تا ۲۷۰</td><td>تصرف عدوانی / مزاحمت</td><td>شرکت‌های نسبی</td><td>الزامات خارج از قرارداد (مواد ۳۰۱ تا ۳۳۷)</td></tr>
+        <tr><td class="day">5</td><td>باب ۷ و ۸: مواد ۴۸۱ تا ۵۰۰</td><td>مواد ۲۷۱ تا ۳۴۰</td><td>ممانعت از حق / ارتشا و اختلاس و کلاهبرداری</td><td>شرکت‌های تضامنی</td><td>عقود معین: بیع (بخش ۱ و ۲)</td></tr>
+        <tr><td class="day">6</td><td>باب ۹: مواد ۵۰۱ تا ۵۲۹</td><td>مواد ۳۴۱ تا ۴۰۰</td><td>تحصیل مال نامشروع / جعل</td><td>شرکت مختلط سهامی</td><td>عقود معین: بیع (بخش ۳ و ۴)</td></tr>
+        <tr><td class="day">7</td><td>مرور هفتگی: مواد ۱ تا ۴۷ و ۳۶۶ تا ۵۲۹</td><td>مرور مواد ۳۰ تا ۴۰۰</td><td>ربودن مال غیر / تخریب و اموال</td><td>شرکت مختلط غیرسهامی</td><td>مرور شروط، قواعد عمومی، سقوط تعهدات و بیع</td></tr>
+        <tr><td class="day">8</td><td>مرور و تست مواد ۱ تا ۴۷</td><td>مواد ۴۰۱ تا ۴۶۰</td><td>صدور چک بلامحل / تدلیس در معاملات دولتی</td><td>شرکت مسئولیت محدود</td><td>بیع (ادامه/خاتمه) + اجاره</td></tr>
+        <tr><td class="day">9</td><td>مرور و تست مواد ۳۶۶ تا ۴۴۰</td><td>مواد ۴۶۱ تا ۵۲۰</td><td>ماده ۶۷۳، ۵۹۱، ۵۹۸ / محاربه</td><td>شرکت تعاونی تولید و مصرف</td><td>رهن</td></tr>
+        <tr><td class="day">10</td><td>مرور و تست مواد ۴۴۱ تا ۵۲۹</td><td>مواد ۵۲۱ تا ۵۸۰</td><td>افساد فی الارض / بغی</td><td>شرکت سهامی (بخش کوتاهی باقی مانده)</td><td>وکالت</td></tr>
+        <tr><td class="day">11</td><td>جمع‌بندی آیین دادرسی مدنی (مواد ۱-۴۷)</td><td>مواد ۵۸۱ تا ۶۴۰</td><td>تبلیغ علیه نظام / جاسوسی</td><td></td><td>ضمان</td></tr>
+        <tr><td class="day">12</td><td>جمع‌بندی آیین دادرسی مدنی (مواد ۳۶۶-۵۲۹)</td><td>مواد ۶۴۱ تا ۷۰۰</td><td>تشکیل دسته و جمعیت غیرقانونی / تهدید به بمب‌گذاری</td><td></td><td>نکاح</td></tr>
+        <tr><td class="day">13</td><td>تست آیین دادرسی مدنی</td><td>مرور مواد ۴۰۱ تا ۷۰۰</td><td>همکاری با دول متخاصم / اخلال در امنیت کشور</td><td></td><td>طلاق</td></tr>
+        <tr><td class="day">14</td><td>مرور هفتگی آیین دادرسی مدنی</td><td>مرور هفتگی آیین دادرسی کیفری</td><td>اخلال در نظم عمومی / قاچاق کالا و ارز</td><td></td><td>مرور هفتگی مدنی (+ توابع طبق دست‌خط)</td></tr>
+        <tr><td class="day">15</td><td>مرور سریع مواد ۱ تا ۴۷</td><td>مواد ۷۰۱ به بعد (بخش اول)</td><td>اخلال در نظام اقتصادی</td><td></td><td>مرور شروط ضمن عقد و قواعد عمومی</td></tr>
+        <tr><td class="day">16</td><td>مرور سریع مواد ۳۶۶ تا ۴۴۰</td><td>ادامه مواد از ۷۰۱ به بعد</td><td>قصاص نفس (روز ۱ از ۳)</td><td></td><td>مرور سقوط تعهدات و الزامات خارج از قرارداد</td></tr>
+        <tr><td class="day">17</td><td>مرور سریع مواد ۴۴۱ تا ۵۲۹</td><td>مرور و تست نیمه دوم</td><td>قصاص نفس (روز ۲ از ۳)</td><td></td><td>مرور بیع و اجاره</td></tr>
+        <tr><td class="day">18</td><td>تست باب ۱ تا ۲ (۱ تا ۴۷)</td><td>مرور مواد ۳۰ تا ۳۴۰</td><td>قصاص نفس (روز ۳ از ۳)</td><td></td><td>مرور رهن و وکالت و ضمان</td></tr>
+        <tr><td class="day">19</td><td>تست باب ۵ تا ۶ (۳۶۶ تا ۴۸۰)</td><td>مرور مواد ۳۴۱ تا ۵۸۰</td><td>صدمات جسمانی</td><td></td><td>مرور نکاح و طلاق</td></tr>
+        <tr><td class="day">20</td><td>تست باب ۷ تا ۹ (۴۸۱ تا ۵۲۹)</td><td>مرور مواد ۵۸۱ تا آخر</td><td>آدم‌ربایی / ربودن طفل تازه متولد شده</td><td></td><td>تست جامع مدنی</td></tr>
+        <tr><td class="day">21</td><td>مرور هفتگی آیین دادرسی مدنی</td><td>مرور هفتگی آیین دادرسی کیفری</td><td>خودداری از کمک به مصدومین / امتناع از تحویل مصدوم به مراکز درمانی</td><td></td><td>مرور هفتگی مدنی</td></tr>
+        <tr><td class="day">22</td><td>مرور مواد ۱ تا ۴۷ (نکات آزمونی)</td><td>مرور مواد ۳۰ تا ۲۱۰</td><td>منازعه دسته‌جمعی / اسیدپاشی</td><td></td><td>مرور قواعد عمومی قراردادها</td></tr>
+        <tr><td class="day">23</td><td>مرور مواد ۳۶۶ تا ۴۴۰ (نکات آزمونی)</td><td>مرور مواد ۲۱۱ تا ۴۰۰</td><td>سقط جنین</td><td></td><td>مرور سقوط تعهدات و الزامات</td></tr>
+        <tr><td class="day">24</td><td>مرور مواد ۴۴۱ تا ۵۲۹ (نکات آزمونی)</td><td>مرور مواد ۴۰۱ تا ۵۸۰</td><td>دیات خیلی کم خوانده شود</td><td></td><td>مرور عقود معین</td></tr>
+        <tr><td class="day">25</td><td>مرور اشتباهات پرتکرار آیین دادرسی مدنی</td><td>مرور مواد ۵۸۱ به بعد</td><td>توهین ساده و مشدد / قذف</td><td></td><td>مرور نکاح، طلاق و توابع</td></tr>
+        <tr><td class="day">26</td><td>تست زمان‌دار آیین دادرسی مدنی</td><td>تست زمان‌دار آیین دادرسی کیفری</td><td>افترا و افترای عملی / نشر اکاذیب</td><td></td><td>تست زمان‌دار مدنی</td></tr>
+        <tr><td class="day">27</td><td>رفع اشکال آیین دادرسی مدنی</td><td>رفع اشکال آیین دادرسی کیفری</td><td>هجو / افشای اسرار حرفه‌ای</td><td></td><td>رفع اشکال مدنی</td></tr>
+        <tr><td class="day">28</td><td>مرور هفتگی نهایی آیین دادرسی مدنی</td><td>مرور هفتگی نهایی آیین دادرسی کیفری</td><td>افشای غیرقانونی مکاتبات و مخابرات اشخاص / مزاحمت تلفنی و مخابراتی</td><td></td><td>مرور هفتگی نهایی مدنی</td></tr>
+        <tr><td class="day">29</td><td>جمع‌بندی آیین دادرسی مدنی (۱-۴۷ و ۳۶۶-۵۲۹)</td><td>جمع‌بندی آیین دادرسی کیفری (از ۳۰ به بعد)</td><td>تعریف و انتشار عکس و فیلم و صوت دیگری / شنود غیرمجاز</td><td></td><td>جمع‌بندی مدنی</td></tr>
+        <tr><td class="day">30</td><td>مرور نهایی</td><td>مرور نهایی</td><td>دسترسی غیرمجاز به داده‌های حفاظت شده / انتشار غیرمجاز اسرار و تصاویر خصوصی در فضای مجازی</td><td></td><td>مرور نهایی</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">
+    روی متن هر سلول کلیک کنید و ویرایش کنید. تیک «خواندم» سلول را خوانده‌شده می‌کند.
+    برای نگه‌داشتن اطلاعات، «ذخیره فایل HTML» یا «پشتیبان JSON» را بزنید؛
+    با «بازیابی از فایل» یا «بازیابی با کد» می‌توانید همان اطلاعات را برگردانید.
+  </p>
+</div>
+
+<!-- پنجرهٔ کد پشتیبان -->
+<div class="modal" id="modal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <h3 id="modalTitle"></h3>
+    <textarea id="modalText" spellcheck="false"></textarea>
+    <div class="modal-actions">
+      <button class="primary" id="modalPrimary" onclick="modalPrimaryAction()"></button>
+      <button class="cancel" onclick="closeModal()">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<!-- داده‌های جاسازی‌شده (در خروجی HTML پر می‌شود) -->
+<script id="embedded-data" type="application/json">{}</script>
+
+<script>
+  const STORAGE_KEY = 'studyPlan30Days_v11';
+  const MIN_DAYS = 30;
+
+  const ADM = [
+    'باب ۱ و ۲: مواد ۱ تا ۴۷',
+    'باب ۵: مواد ۳۶۶ تا ۴۰۰',
+    'باب ۵: مواد ۴۰۱ تا ۴۴۰',
+    'باب ۶: مواد ۴۴۱ تا ۴۸۰',
+    'باب ۷ و ۸: مواد ۴۸۱ تا ۵۰۰',
+    'باب ۹: مواد ۵۰۱ تا ۵۲۹',
+    'مرور هفتگی: مواد ۱ تا ۴۷ و ۳۶۶ تا ۵۲۹',
+    'مرور و تست مواد ۱ تا ۴۷',
+    'مرور و تست مواد ۳۶۶ تا ۴۴۰',
+    'مرور و تست مواد ۴۴۱ تا ۵۲۹',
+    'جمع‌بندی آیین دادرسی مدنی (مواد ۱-۴۷)',
+    'جمع‌بندی آیین دادرسی مدنی (مواد ۳۶۶-۵۲۹)',
+    'تست آیین دادرسی مدنی',
+    'مرور هفتگی آیین دادرسی مدنی',
+    'مرور سریع مواد ۱ تا ۴۷',
+    'مرور سریع مواد ۳۶۶ تا ۴۴۰',
+    'مرور سریع مواد ۴۴۱ تا ۵۲۹',
+    'تست باب ۱ تا ۲ (۱ تا ۴۷)',
+    'تست باب ۵ تا ۶ (۳۶۶ تا ۴۸۰)',
+    'تست باب ۷ تا ۹ (۴۸۱ تا ۵۲۹)',
+    'مرور هفتگی آیین دادرسی مدنی',
+    'مرور مواد ۱ تا ۴۷ (نکات آزمونی)',
+    'مرور مواد ۳۶۶ تا ۴۴۰ (نکات آزمونی)',
+    'مرور مواد ۴۴۱ تا ۵۲۹ (نکات آزمونی)',
+    'مرور اشتباهات پرتکرار آیین دادرسی مدنی',
+    'تست زمان‌دار آیین دادرسی مدنی',
+    'رفع اشکال آیین دادرسی مدنی',
+    'مرور هفتگی نهایی آیین دادرسی مدنی',
+    'جمع‌بندی آیین دادرسی مدنی (۱-۴۷ و ۳۶۶-۵۲۹)',
+    'مرور نهایی'
+  ];
+
+  const ADK = [
+    'مواد ۳۰ تا ۱۰۰',
+    'مواد ۱۰۱ تا ۱۵۰',
+    'مواد ۱۵۱ تا ۲۱۰',
+    'مواد ۲۱۱ تا ۲۷۰',
+    'مواد ۲۷۱ تا ۳۴۰',
+    'مواد ۳۴۱ تا ۴۰۰',
+    'مرور مواد ۳۰ تا ۴۰۰',
+    'مواد ۴۰۱ تا ۴۶۰',
+    'مواد ۴۶۱ تا ۵۲۰',
+    'مواد ۵۲۱ تا ۵۸۰',
+    'مواد ۵۸۱ تا ۶۴۰',
+    'مواد ۶۴۱ تا ۷۰۰',
+    'مرور مواد ۴۰۱ تا ۷۰۰',
+    'مرور هفتگی آیین دادرسی کیفری',
+    'مواد ۷۰۱ به بعد (بخش اول)',
+    'ادامه مواد از ۷۰۱ به بعد',
+    'مرور و تست نیمه دوم',
+    'مرور مواد ۳۰ تا ۳۴۰',
+    'مرور مواد ۳۴۱ تا ۵۸۰',
+    'مرور مواد ۵۸۱ تا آخر',
+    'مرور هفتگی آیین دادرسی کیفری',
+    'مرور مواد ۳۰ تا ۲۱۰',
+    'مرور مواد ۲۱۱ تا ۴۰۰',
+    'مرور مواد ۴۰۱ تا ۵۸۰',
+    'مرور مواد ۵۸۱ به بعد',
+    'تست زمان‌دار آیین دادرسی کیفری',
+    'رفع اشکال آیین دادرسی کیفری',
+    'مرور هفتگی نهایی آیین دادرسی کیفری',
+    'جمع‌بندی آیین دادرسی کیفری (از ۳۰ به بعد)',
+    'مرور نهایی'
+  ];
+
+  const JZ = [
+    'سرقت حدی، سرقت تعزیری',
+    'تهدید و اخذ سند به اکراه، اخاذی / ورشکستگی به تقلب و تقصیر',
+    'خیانت در امانت / تخریب و اتلاف اموال، حیوانات',
+    'تصرف عدوانی / مزاحمت',
+    'ممانعت از حق / ارتشا و اختلاس و کلاهبرداری',
+    'تحصیل مال نامشروع / جعل',
+    'ربودن مال غیر / تخریب و اموال',
+    'صدور چک بلامحل / تدلیس در معاملات دولتی',
+    'ماده ۶۷۳، ۵۹۱، ۵۹۸ / محاربه',
+    'افساد فی الارض / بغی',
+    'تبلیغ علیه نظام / جاسوسی',
+    'تشکیل دسته و جمعیت غیرقانونی / تهدید به بمب‌گذاری',
+    'همکاری با دول متخاصم / اخلال در امنیت کشور',
+    'اخلال در نظم عمومی / قاچاق کالا و ارز',
+    'اخلال در نظام اقتصادی',
+    'قصاص نفس (روز ۱ از ۳)',
+    'قصاص نفس (روز ۲ از ۳)',
+    'قصاص نفس (روز ۳ از ۳)',
+    'صدمات جسمانی',
+    'آدم‌ربایی / ربودن طفل تازه متولد شده',
+    'خودداری از کمک به مصدومین / امتناع از تحویل مصدوم به مراکز درمانی',
+    'منازعه دسته‌جمعی / اسیدپاشی',
+    'سقط جنین',
+    'دیات خیلی کم خوانده شود',
+    'توهین ساده و مشدد / قذف',
+    'افترا و افترای عملی / نشر اکاذیب',
+    'هجو / افشای اسرار حرفه‌ای',
+    'افشای غیرقانونی مکاتبات و مخابرات اشخاص / مزاحمت تلفنی و مخابراتی',
+    'تعریف و انتشار عکس و فیلم و صوت دیگری / شنود غیرمجاز',
+    'دسترسی غیرمجاز به داده‌های حفاظت شده / انتشار غیرمجاز اسرار و تصاویر خصوصی در فضای مجازی'
+  ];
+
+  const TJ = [
+    'چک',
+    'سفته',
+    'برات',
+    'شرکت‌های نسبی',
+    'شرکت‌های تضامنی',
+    'شرکت مختلط سهامی',
+    'شرکت مختلط غیرسهامی',
+    'شرکت مسئولیت محدود',
+    'شرکت تعاونی تولید و مصرف',
+    'شرکت سهامی (بخش کوتاهی باقی مانده)'
+  ];
+
+  const MD = [
+    'شروط ضمن عقد (مواد ۲۳۴ تا ۲۶۹)',
+    'قواعد عمومی قراردادها (مواد ۱۸۳ تا ۲۳۳)',
+    'سقوط تعهدات (مواد ۲۶۴ تا ۳۰۰)',
+    'الزامات خارج از قرارداد (مواد ۳۰۱ تا ۳۳۷)',
+    'عقود معین: بیع (بخش ۱ و ۲)',
+    'عقود معین: بیع (بخش ۳ و ۴)',
+    'مرور شروط، قواعد عمومی، سقوط تعهدات و بیع',
+    'بیع (ادامه/خاتمه) + اجاره',
+    'رهن',
+    'وکالت',
+    'ضمان',
+    'نکاح',
+    'طلاق',
+    'مرور هفتگی مدنی (+ توابع طبق دست‌خط)',
+    'مرور شروط ضمن عقد و قواعد عمومی',
+    'مرور سقوط تعهدات و الزامات خارج از قرارداد',
+    'مرور بیع و اجاره',
+    'مرور رهن و وکالت و ضمان',
+    'مرور نکاح و طلاق',
+    'تست جامع مدنی',
+    'مرور هفتگی مدنی',
+    'مرور قواعد عمومی قراردادها',
+    'مرور سقوط تعهدات و الزامات',
+    'مرور عقود معین',
+    'مرور نکاح، طلاق و توابع',
+    'تست زمان‌دار مدنی',
+    'رفع اشکال مدنی',
+    'مرور هفتگی نهایی مدنی',
+    'جمع‌بندی مدنی',
+    'مرور نهایی'
+  ];
+
+  const INITIAL_COLS = [ADM, ADK, JZ, TJ, MD];
+
+  let columns = [[], [], [], [], []];
+  let rowMeta = [];
+  let searchTerm = '';
+  let uidCounter = 0;
+  let memoryStore = null;
+  let storageAvailable = true;
+  let modalMode = 'restore';
+
+  function uid(){ return 'c' + (++uidCounter) + '_' + Date.now().toString(36); }
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+    m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[m]);
+
+  function safeGet(k){
+    try { return window.localStorage.getItem(k); }
+    catch(e){ storageAvailable = false; return memoryStore; }
+  }
+  function safeSet(k,v){
+    memoryStore = v;
+    try { window.localStorage.setItem(k, v); return true; }
+    catch(e){ storageAvailable = false; return false; }
+  }
+  function safeRemove(k){
+    memoryStore = null;
+    try { window.localStorage.removeItem(k); }
+    catch(e){ storageAvailable = false; }
+  }
+
+  function buildInitial(){
+    uidCounter = 0;
+    columns = [[], [], [], [], []];
+    rowMeta = [];
+    INITIAL_COLS.forEach((colTexts, c) => {
+      colTexts.forEach(text => {
+        columns[c].push({ id: uid(), text, read: false });
+      });
+    });
+    for (let r = 0; r < MIN_DAYS; r++) {
+      rowMeta.push({ time: '', review: false });
+    }
+  }
+
+  function maxRows(){
+    return Math.max(MIN_DAYS, ...columns.map(col => col.length));
+  }
+
+  function render(){
+    const body = document.getElementById('planBody');
+    if (!body) return;
+
+    const n = maxRows();
+    while (rowMeta.length < n) rowMeta.push({ time: '', review: false });
+
+    const q = searchTerm.trim().toLowerCase();
+    const match = t => !q || t.toLowerCase().includes(q);
+
+    let html = '';
+    for (let r = 0; r < n; r++){
+      const meta = rowMeta[r] || { time:'', review:false };
+      html += `<tr>`;
+      html += `<td class="day">
+        <div class="dnum">${r + 1}</div>
+        <input type="time" value="${esc(meta.time)}"
+               onchange="setTime(${r}, this.value)"
+               title="ساعت مطالعه (۲۴ ساعته)">
+      </td>`;
+
+      for (let c = 0; c < 5; c++){
+        const cell = columns[c][r];
+        if (!cell){
+          html += `<td class="empty-cell">
+            <button class="add-here" onclick="openAddAt(${c}, ${r})">+ افزودن</button>
+          </td>`;
+        } else {
+          const dim = match(cell.text) ? '' : ' dim';
+          html += `<td class="subj-cell${cell.read ? ' read' : ''}${dim}"
+                       data-col="${c}" data-row="${r}" data-id="${cell.id}">
+            <div class="cell-ctrl">
+              <label title="خواندم">
+                <input type="checkbox" class="chk" ${cell.read ? 'checked' : ''}>
+                خواندم
+              </label>
+              <button class="del" title="حذف این مبحث">×</button>
+            </div>
+            <div class="txt" contenteditable="true" spellcheck="false">${esc(cell.text)}</div>
+          </td>`;
+        }
+      }
+      html += '</tr>';
+    }
+
+    body.innerHTML = html;
+    fillStartSelect(n);
+    updateStats(n);
+
+    const sw = document.getElementById('storageWarn');
+    if (sw) sw.style.display = storageAvailable ? 'none' : 'block';
+  }
+
+  function updateStats(n){
+    let total = 0, read = 0;
+    columns.forEach(col => col.forEach(c => { total++; if (c.read) read++; }));
+
+    let txt = `جدول: ${n} روز`;
+    if (n > MIN_DAYS) txt += ` <b class="warn">(بیش از ۳۰ روز شد)</b>`;
+    txt += ` • کل مباحث: ${total} • خوانده‌شده: ${read}`;
+
+    if (searchTerm.trim()){
+      const q = searchTerm.trim().toLowerCase();
+      let m = 0;
+      columns.forEach(col => col.forEach(c => {
+        if (c.text.toLowerCase().includes(q)) m++;
+      }));
+      txt += ` • نتایج جستجو: ${m}`;
+    }
+    const st = document.getElementById('stats');
+    if (st) st.innerHTML = txt;
+  }
+
+  function fillStartSelect(n){
+    const sel = document.getElementById('addStart');
+    if (!sel) return;
+    const cur = sel.value;
+    let html = '<option value="">در انتهای ستون</option>';
+    for (let i = 1; i <= n; i++) html += `<option value="${i}">از روز ${i}</option>`;
+    sel.innerHTML = html;
+    if (cur && Number(cur) <= n) sel.value = cur;
+  }
+
+  function setTime(row, val){
+    while (rowMeta.length <= row) rowMeta.push({ time:'', review:false });
+    rowMeta[row].time = val;
+    savePlan(false);
+  }
+
+  function onSearch(val){ searchTerm = val; render(); }
+
+  function openAddAt(col, row){
+    const s = document.getElementById('addSubject'); if (s) s.value = String(col);
+    fillStartSelect(maxRows());
+    const st = document.getElementById('addStart'); if (st) st.value = String(row + 1);
+    const t = document.getElementById('addTitle'); if (t) t.focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function addTopic(){
+    const col = parseInt(document.getElementById('addSubject').value, 10);
+    const title = document.getElementById('addTitle').value.trim();
+    const days = Math.max(1, parseInt(document.getElementById('addDays').value, 10) || 1);
+    const startVal = document.getElementById('addStart').value;
+    if (!title){ alert('عنوان مبحث یا ماده را وارد کنید.'); return; }
+
+    const newCells = [];
+    for (let i = 0; i < days; i++){
+      const suffix = days > 1 ? ` (روز ${i + 1} از ${days})` : '';
+      newCells.push({ id: uid(), text: title + suffix, read: false });
+    }
+
+    if (startVal){
+      const idx = Math.max(0, parseInt(startVal, 10) - 1);
+      if (idx >= columns[col].length) columns[col].push(...newCells);
+      else columns[col].splice(idx, 0, ...newCells);
+    } else {
+      columns[col].push(...newCells);
+    }
+
+    document.getElementById('addTitle').value = '';
+    document.getElementById('addStart').value = '';
+    savePlan(false);
+    render();
+  }
+
+  function wireEvents(){
+    const body = document.getElementById('planBody');
+    if (!body) return;
+
+    body.addEventListener('change', e => {
+      const chk = e.target.closest('.chk');
+      if (!chk) return;
+      const td = chk.closest('td.subj-cell');
+      if (!td) return;
+      const col = parseInt(td.dataset.col, 10);
+      const row = parseInt(td.dataset.row, 10);
+      const cell = columns[col] && columns[col][row];
+      if (!cell) return;
+      cell.read = chk.checked;
+      td.classList.toggle('read', cell.read);
+      savePlan(false);
+      updateStats(maxRows());
+    });
+
+    body.addEventListener('click', e => {
+      const del = e.target.closest('.del');
+      if (!del) return;
+      const td = del.closest('td.subj-cell');
+      if (!td) return;
+      const col = parseInt(td.dataset.col, 10);
+      const row = parseInt(td.dataset.row, 10);
+      const cell = columns[col] && columns[col][row];
+      if (!cell) return;
+      if (!confirm('این مبحث حذف شود و روزهای بعدی همان ستون بالا بیایند؟')) return;
+      columns[col].splice(row, 1);
+      savePlan(false);
+      render();
+    });
+
+    body.addEventListener('focusout', e => {
+      const el = e.target;
+      if (!el.classList || !el.classList.contains('txt')) return;
+      const td = el.closest('td.subj-cell');
+      if (!td) return;
+      const col = parseInt(td.dataset.col, 10);
+      const row = parseInt(td.dataset.row, 10);
+      const cell = columns[col] && columns[col][row];
+      if (!cell) return;
+      cell.text = el.innerText.trim();
+      savePlan(false);
+      updateStats(maxRows());
+    });
+  }
+
+  function syncFromDom(){
+    document.querySelectorAll('td.subj-cell').forEach(td => {
+      const col = parseInt(td.dataset.col, 10);
+      const row = parseInt(td.dataset.row, 10);
+      const cell = columns[col] && columns[col][row];
+      if (!cell) return;
+      const t = td.querySelector('.txt');
+      if (t) cell.text = t.innerText.trim();
+    });
+  }
+
+  function currentState(){
+    syncFromDom();
+    return { columns, rowMeta };
+  }
+
+  function b64EncodeUnicode(str){
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function b64DecodeUnicode(b64){
+    const cleaned = String(b64).replace(/\s+/g, '');
+    const bin = atob(cleaned);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  function normalizeState(obj){
+    if (!obj || !Array.isArray(obj.columns) || obj.columns.length !== 5 || !Array.isArray(obj.rowMeta)) return null;
+    const cols = obj.columns.map(col => {
+      if (!Array.isArray(col)) return [];
+      return col.map(c => ({
+        id: c && c.id ? String(c.id) : uid(),
+        text: c && c.text != null ? String(c.text) : '',
+        read: !!(c && c.read)
+      }));
+    });
+    const rows = obj.rowMeta.map(m => ({
+      time: m && m.time ? String(m.time) : '',
+      review: !!(m && m.review)
+    }));
+    return { columns: cols, rowMeta: rows };
+  }
+
+  function parseBackupText(raw){
+    if (raw == null) return null;
+    let s = String(raw).trim();
+    if (!s) return null;
+
+    // قالب base64 با پیشوند PLAN1:
+    const p = s.indexOf('PLAN1:');
+    if (p !== -1){
+      const b64 = s.slice(p + 6).trim();
+      try {
+        const json = b64DecodeUnicode(b64);
+        const st = normalizeState(JSON.parse(json));
+        if (st) return st;
+      } catch(e){}
+    }
+
+    // قالب JSON خام (حتی اگر ابتدای آن متنی مثل «Mhde:» باشد)
+    const start = s.indexOf('{');
+    const end = s.lastIndexOf('}');
+    if (start === -1 || end === -1 || end <= start) return null;
+    const body = s.slice(start, end + 1);
+
+    const candidates = [
+      body,
+      body.replace(/[\r\n]+/g, ''),
+      body.replace(/[\r\n]+/g, '').replace(/[\u200B-\u200D\uFEFF]/g, '')
+    ];
+
+    for (const cand of candidates){
+      try {
+        const obj = JSON.parse(cand);
+        const st = normalizeState(obj);
+        if (st) return st;
+      } catch(e){}
+    }
+    return null;
+  }
+
+  function tryParseState(raw){
+    const st = parseBackupText(raw);
+    if (!st) return false;
+    columns = st.columns;
+    rowMeta = st.rowMeta;
+    return true;
+  }
+
+  function savePlan(showAlert){
+    if (showAlert === undefined) showAlert = true;
+    const ok = safeSet(STORAGE_KEY, JSON.stringify({ columns, rowMeta }));
+    if (showAlert){
+      alert(ok
+        ? 'تغییرات در مرورگر ذخیره شد.'
+        : 'در این پیش‌نمایش امکان ذخیره دائمی نیست؛ از «ذخیره فایل HTML» یا «پشتیبان JSON» استفاده کنید.');
+    }
+  }
+
+  function loadPlan(){
+    const raw = safeGet(STORAGE_KEY);
+    if (raw && tryParseState(raw)) return true;
+
+    const emb = document.getElementById('embedded-data');
+    if (emb){
+      const txt = (emb.textContent || '').trim();
+      if (txt.length > 2 && tryParseState(txt)) return true;
+    }
+    return false;
+  }
+
+  function resetPlan(){
+    if (confirm('همه تغییرات ذخیره‌شده پاک شود و جدول اصلی ۳۰ روزه بازگردد؟')){
+      safeRemove(STORAGE_KEY);
+      buildInitial();
+      render();
+    }
+  }
+
+  function downloadFile(name, content, type){
+    try {
+      const blob = new Blob([content], { type: type || 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1200);
+    } catch(err){
+      alert('خطا در ساخت فایل: ' + err.message);
+    }
+  }
+
+  function safeJsonForHtml(obj){
+    return JSON.stringify(obj).replace(/</g, '\\u003c');
+  }
+
+  function exportJsonFile(){
+    const st = currentState();
+    downloadFile('studyplan-backup.json', JSON.stringify(st, null, 2), 'application/json;charset=utf-8');
+  }
+
+  function exportHtmlFile(){
+    const st = currentState();
+    const clone = document.documentElement.cloneNode(true);
+    clone.classList.remove('no-js');
+
+    let emb = clone.querySelector('#embedded-data');
+    if (!emb){
+      emb = document.createElement('script');
+      emb.id = 'embedded-data';
+      emb.type = 'application/json';
+      (clone.querySelector('body') || clone).appendChild(emb);
+    }
+    emb.textContent = safeJsonForHtml(st);
+
+    const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+    downloadFile('plan.html', html, 'text/html;charset=utf-8');
+  }
+
+  function triggerImport(){
+    const f = document.getElementById('fileInput');
+    if (f) f.click();
+  }
+
+  function importJsonFile(input){
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      if (tryParseState(e.target.result)){
+        savePlan(false);
+        render();
+        alert('بازیابی انجام شد.');
+      } else {
+        alert('فایل معتبر نیست.');
+      }
+      input.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  /* پنجرهٔ کد */
+  function openModal(mode, title, value, primaryText){
+    modalMode = mode;
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalText').value = value || '';
+    document.getElementById('modalPrimary').textContent = primaryText;
+    document.getElementById('modal').style.display = 'flex';
+    setTimeout(() => {
+      const ta = document.getElementById('modalText');
+      ta.focus();
+      if (mode === 'copy') ta.select();
+    }, 80);
+  }
+
+  function closeModal(){
+    document.getElementById('modal').style.display = 'none';
+  }
+
+  function modalPrimaryAction(){
+    const ta = document.getElementById('modalText');
+    if (modalMode === 'copy'){
+      ta.select();
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(ta.value).then(
+          () => alert('کد در کلیپ‌بورد کپی شد.'),
+          () => alert('کپی خودکار ممکن نشد؛ متن انتخاب شده، دستی کپی کنید.')
+        );
+      } else {
+        alert('متن انتخاب شده؛ دستی کپی کنید.');
+      }
+    } else {
+      const val = ta.value;
+      if (!val.trim()){ alert('کد را اینجا بچسبانید.'); return; }
+      if (tryParseState(val)){
+        savePlan(false);
+        render();
+        closeModal();
+        alert('بازیابی انجام شد.');
+      } else {
+        alert('کد معتبر نیست.');
+      }
+    }
+  }
+
+  function copyBackupCode(){
+    const code = 'PLAN1:' + b64EncodeUnicode(JSON.stringify(currentState()));
+    openModal('copy', 'کد پشتیبان (کپی کنید)', code, 'کپی به کلیپ‌بورد');
+  }
+
+  function restoreFromCode(){
+    openModal('restore', 'کد پشتیبان را اینجا بچسبانید', '', 'بازیابی');
+  }
+
+  function init(){
+    document.documentElement.classList.remove('no-js');
+    if (!loadPlan()) buildInitial();
+    try { render(); }
+    catch(e){ console.error('render error', e); }
+    try { wireEvents(); }
+    catch(e){ console.error('wire error', e); }
+  }
+
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+</body>
+</html>
